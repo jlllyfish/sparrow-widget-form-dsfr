@@ -14,6 +14,7 @@ La version en service s'affiche dans le widget, avec le bouton « Tester la conn
 
 | Version | Nœuds à remplacer | Changement |
 |---|---|---|
+| 8 | `preparer.js`, `preparer-recherche.js`, `preparer-la-liste.js`, `valider.js` | Fermeture automatique d'un code un nombre de jours après une date (ex. 4 jours après la date de fin du stage), réglée dans l'onglet 2 du widget. Sans cette mise à jour, seule la case « ouvert » est prise en compte. |
 | 7 | `preparer.js`, `reponse-recherche.js`, `config-publique.js`, `reponse-liste.js` | Chargement plus rapide : avec le lien d'un stage, la configuration et les informations du stage arrivent en un seul appel. Les deux derniers fichiers ne changent que par leur numéro de version. Sans cette mise à jour, le formulaire fonctionne, avec deux appels au chargement. |
 | 6 (facultatif) | `preparer-recherche.js`, `preparer-la-liste.js`, `valider.js` | Le « saut de page » est reconnu comme élément non saisissable. Sans cette mise à jour, tout fonctionne : n8n l'ignore déjà. |
 | 6 | `preparer.js`, `preparer-recherche.js`, `preparer-la-liste.js`, `valider.js` | Les cases cochées stockées par Grist sous la forme « T » sont reconnues. |
