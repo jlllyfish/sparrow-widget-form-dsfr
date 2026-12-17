@@ -1,7 +1,7 @@
-// Nœud n8n « Préparer » — workflow version 7
+// Nœud n8n « Préparer » — workflow version 8
 // Mise à jour : ouvrez ce nœud dans n8n, sélectionnez tout le code (Ctrl+A), collez ce fichier, enregistrez le workflow.
 
-const VERSION = 7;
+const VERSION = 8;
 const p = $('Paramètres').first().json;
 const res = $input.first().json;
 const req = p.req || {};

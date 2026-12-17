@@ -1,4 +1,4 @@
-// Nœud n8n « Préparer la liste » — workflow version 7
+// Nœud n8n « Préparer la liste » — workflow version 8
 // Mise à jour : ouvrez ce nœud dans n8n, sélectionnez tout le code (Ctrl+A), collez ce fichier, enregistrez le workflow.
 
 // ⚠️ Bloc généré à partir du widget (index.html) : même logique de validation que dans le navigateur.
@@ -110,6 +110,16 @@ function toGristTyped(f, v, t) {
 const ID = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const DOC = /^[A-Za-z0-9_-]+$/;
 function isTrue(c) { return `CAST("${c}" AS TEXT) IN ('1', 'T', 'true', 'True')`; }
+// Ouverture d'une ligne : case « ouvert » cochée (si elle existe) ET date de fin + délai pas encore dépassée (si colonne de date)
+function openSql(rule) {
+  const c = [];
+  if (rule.openColId && ID.test(rule.openColId)) c.push(isTrue(rule.openColId));
+  if (rule.closeColId && ID.test(rule.closeColId)) {
+    const days = rule.closeDays === '' || rule.closeDays == null ? 4 : Math.max(0, Math.floor(Number(rule.closeDays) || 0));
+    c.push(`(typeof("${rule.closeColId}") NOT IN ('integer', 'real') OR "${rule.closeColId}" + ${(days + 1) * 86400} > CAST(strftime('%s', 'now') AS INTEGER))`);
+  }
+  return c.join(' AND ');
+}
 function keySql(c) { return `lower(replace(replace(replace(CAST("${c}" AS TEXT), ' ', ''), char(9), ''), char(160), ''))`; }
 // Condition SQL d'une règle : code + rattachement au formulaire (+ ouverture si demandé)
 function ruleWhere(rule, value, slug, requireOpen) {
@@ -120,7 +130,7 @@ function ruleWhere(rule, value, slug, requireOpen) {
     else conds.push(`CAST("${rule.formColId}" AS TEXT) = ?`);
     args.push(slug);
   }
-  if (requireOpen && rule.openColId && ID.test(rule.openColId)) conds.push(isTrue(rule.openColId));
+  if (requireOpen && openSql(rule)) conds.push(openSql(rule));
   return { where: conds.length ? conds.join(' AND ') : '1 = 1', args };
 }
 
@@ -140,7 +150,7 @@ if (req.action === 'diag') {
   const fc = rule.formColId && ID.test(rule.formColId) ? rule.formColId : '';
   const oc = rule.openColId && ID.test(rule.openColId) ? rule.openColId : '';
   const formVal = fc ? (rule.formColRef && ID.test(rule.formColRef) ? `(SELECT "Slug" FROM "${rule.formColRef}" WHERE id = "${fc}")` : `CAST("${fc}" AS TEXT)`) : '';
-  const formOk = fc ? `${formVal} = ?` : '1 = 1', openOk = oc ? isTrue(oc) : '1 = 1';
+  const formOk = fc ? `${formVal} = ?` : '1 = 1', openOk = openSql(rule) || '1 = 1';
   const args = fc ? [slug, slug] : [];
   const sql = `SELECT COUNT(*) AS total,
     SUM(CASE WHEN "${rule.keyColId}" IS NULL OR CAST("${rule.keyColId}" AS TEXT) = '' THEN 1 ELSE 0 END) AS sans_code,
@@ -150,7 +160,7 @@ if (req.action === 'diag') {
     ${fc ? `SUBSTR(GROUP_CONCAT(DISTINCT ${formVal}), 1, 200)` : "''"} AS valeurs_formulaire,
     ${oc ? `SUBSTR(GROUP_CONCAT(DISTINCT quote("${oc}")), 1, 60)` : "''"} AS valeurs_ouvert
     FROM "${rule.tableId}"`;
-  return [{ json: { gristUrl, docId: targetDoc, args, sql, diag: { table: rule.tableId, formCol: fc, openCol: oc, slug } } }];
+  return [{ json: { gristUrl, docId: targetDoc, args, sql, diag: { table: rule.tableId, formCol: fc, openCol: oc, closeCol: rule.closeColId && ID.test(rule.closeColId) ? rule.closeColId : '', closeDays: rule.closeDays, slug } } }];
 }
 const lab = rule.labelColId && ID.test(rule.labelColId) ? `, "${rule.labelColId}" AS "__label"` : '';
 const w = ruleWhere(rule, null, slug, true);
