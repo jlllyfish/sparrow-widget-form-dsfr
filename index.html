@@ -3156,7 +3156,7 @@ async function bootRemote() {
     const lk = r.lookup;
     if (lk && lk.ok !== false && lk.found && lk.closed) {
       config = normalizeConfig(r.config);
-      app.innerHTML = `<main class="dn-page"><h1 class="fr-h3">${esc(resolve(config.title || 'Formulaire'))}</h1>
+      app.innerHTML = `<main class="dn-page"><h1 class="fr-h3">${esc(String((lk.fields && lk.fields.__title) || config.title || 'Formulaire'))}</h1>
         <div class="fr-alert fr-alert--info"><h2 class="fr-alert__title">Ce formulaire est clos</h2>
         <p>Il n’accepte plus de réponses pour ${esc(lk.key || code)}.</p></div></main>`;
       toTop();
